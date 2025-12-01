@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the Inter font */
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .card { transition: all 0.3s ease; }
+        .form-input {
+            @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- AUTHENTICATION VIEW -->
+    <div id="auth-view" class="w-full max-w-md">
+        <!-- Main Application Card -->
+        <div class="card bg-white p-8 rounded-xl shadow-2xl">
+            
+            <!-- BANK NAME ADDED HERE -->
+            <div class="mb-6 text-center">
+                <h2 class="text-xl font-bold text-gray-600 tracking-wider">
+                    <span class="text-indigo-600 text-3xl mr-1">🏦</span> Deccan Merchant Co.
+                </h2>
+                <p class="text-xs text-gray-400 mt-1">Documents Generate system</p>
+            </div>
+            
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-6 text-center" id="form-title">Employee Login</h1>
+            
+            <!-- Message Area -->
+            <div id="message-box" class="mb-4 hidden p-3 rounded-lg text-sm transition duration-300"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-name" class="block text-sm font-medium text-gray-700 mb-1">Employee Name or Email</label>
+                    <input type="text" id="login-name" name="name" required class="form-input" placeholder="Name or Email">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="login-password" name="password" required class="form-input" placeholder="********">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg shadow-md transition duration-200">
+                    Login
+                </button>
+                
+                <!-- FORGOT PASSWORD LINK ADDED -->
+                <div class="text-center pt-2">
+                    <button type="button" onclick="showForgotPassword()" class="text-sm text-red-600 hover:text-red-800 transition duration-150 font-semibold">
+                        Forgot Password?
+                    </button>
+                </div>
+            </form>
+
+            <!-- Registration Form (Starts hidden) -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label for="reg-name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="reg-name" name="name" required class="form-input" placeholder="">
+                </div>
+                <div>
+                    <label for="reg-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="reg-email" name="email" required class="form-input" placeholder="">
+                </div>
+                <div>
+                    <label for="reg-mobile" class="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                    <input type="tel" id="reg-mobile" name="mobile" required class="form-input" placeholder="">
+                </div>
+                <div>
+                    <label for="reg-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="reg-password" name="password" required class="form-input" placeholder="********">
+                </div>
+                 <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg shadow-md transition duration-200">
+                    Register
+                </button>
+            </form>
+            
+            <!-- FORGOT PASSWORD FORM ADDED -->
+            <form id="forgot-password-form" onsubmit="handleForgotPassword(event)" class="space-y-4 hidden">
+                <p class="text-sm text-gray-600">Enter your registered email address to receive a password reset link.</p>
+                <div>
+                    <label for="fp-email" class="block text-sm font-medium text-gray-700 mb-1">Registered Email</label>
+                    <input type="email" id="fp-email" name="email" required class="form-input" placeholder="john.doe@company.com">
+                </div>
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg shadow-md transition duration-200">
+                    Send Reset Link
+                </button>
+                <div class="text-center pt-2">
+                    <button type="button" onclick="toggleForm(true)" class="text-sm text-indigo-600 hover:text-indigo-800 transition duration-150 font-semibold">
+                        &larr; Back to Login
+                    </button>
+                </div>
+            </form>
+
+            <!-- Toggle Button (Register/Login Switch) -->
+            <div class="mt-6 text-center">
+                <button id="toggle-button" onclick="toggleForm()" class="text-sm text-indigo-600 hover:text-indigo-800 transition duration-150 font-semibold">
+                    New Employee? Register Here
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const forgotPasswordForm = document.getElementById('forgot-password-form');
+        const title = document.getElementById('form-title');
+        const toggleBtn = document.getElementById('toggle-button');
+        const messageBox = document.getElementById('message-box');
+        
+        // Simulated user storage (In a real app, this would be your MySQL database)
+        const users = []; 
+
+        // --- AUTHENTICATION FUNCTIONS ---
+
+        function displayMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.className = 'mb-4 p-3 rounded-lg text-sm transition duration-300'; // Reset classes
+
+            if (isError) {
+                messageBox.classList.add('bg-red-100', 'text-red-800', 'block');
+            } else {
+                messageBox.classList.add('bg-green-100', 'text-green-800', 'block');
+            }
+            // Hide message after 5 seconds
+            setTimeout(() => {
+                messageBox.classList.remove('block');
+                messageBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        function toggleForm(forceLogin = false) {
+            if (forceLogin) {
+                isLoginMode = true;
+            } else {
+                isLoginMode = !isLoginMode;
+            }
+
+            // Hide all forms first
+            loginForm.classList.add('hidden');
+            registerForm.classList.add('hidden');
+            forgotPasswordForm.classList.add('hidden');
+            toggleBtn.classList.remove('hidden'); // Ensure the main toggle button is visible
+
+            if (isLoginMode) {
+                title.textContent = 'Employee Login';
+                loginForm.classList.remove('hidden');
+                toggleBtn.textContent = 'New Employee? Register Here';
+            } else {
+                title.textContent = 'Employee Registration';
+                registerForm.classList.remove('hidden');
+                toggleBtn.textContent = 'Already have an account? Login Here';
+            }
+            messageBox.classList.add('hidden'); // Clear message on toggle
+        }
+
+        function showForgotPassword() {
+            title.textContent = 'Reset Password';
+            
+            // Hide all other elements
+            loginForm.classList.add('hidden');
+            registerForm.classList.add('hidden');
+            toggleBtn.classList.add('hidden'); 
+            messageBox.classList.add('hidden'); 
+            
+            // Show the Forgot Password form
+            forgotPasswordForm.classList.remove('hidden');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('login-name').value;
+            const password = document.getElementById('login-password').value;
+
+            // --- SIMULATED BACKEND LOGIN LOGIC ---
+            const user = users.find(u => (u.name === name || u.email === name) && u.password === password);
+
+            if (user) {
+                // Successful Login: Redirect to the external document file
+                displayMessage(`Success! Redirecting to documents generater system...!!`, false);
+                
+                // IMPORTANT: This is the line that redirects the user to your file.
+                // It assumes 'bank demo.html' is accessible from the same directory.
+                setTimeout(() => {
+                    window.location.href = 'bank demo.html';
+                }, 1000); 
+
+            } else {
+                displayMessage('Login failed. Invalid name/email or password.', true);
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const mobile = document.getElementById('reg-mobile').value;
+            const password = document.getElementById('reg-password').value;
+
+            // --- SIMULATED BACKEND REGISTRATION LOGIC ---
+            if (users.some(u => u.email === email)) {
+                displayMessage('Registration failed. This email is already registered.', true);
+                return;
+            }
+            
+            const newUser = { name, email, mobile, password };
+            users.push(newUser); 
+            
+            displayMessage(`Registration successful for ${name}! You can now login. (Simulated registration)`, false);
+            
+            setTimeout(() => {
+                toggleForm(true); // Go back to login
+                document.getElementById('login-name').value = email;
+            }, 1000);
+            
+            registerForm.reset();
+        }
+
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            const email = document.getElementById('fp-email').value;
+            
+            displayMessage(`If '${email}' is registered, a password reset link has been sent. Please check your inbox.`, false);
+            
+            document.getElementById('forgot-password-form').reset();
+            
+            setTimeout(() => toggleForm(true), 3000); 
+        }
+
+        // Initialize with a default user for easy testing
+        users.push({ 
+            name: "Samrudhi Gholba", 
+            email: "samrudhi@bank.com", 
+            mobile: "1234567890", 
+            password: "test" // In a real system, this must be a hash!
+        });
+    </script>
+</body>
+</html>
